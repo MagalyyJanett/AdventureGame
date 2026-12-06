@@ -20,17 +20,34 @@ public class AdventureGame {
 // Prevent movement outside the array, into blocked rooms, or moving/nav while fighting NPC
 
 
+//PLAYER CLASS
+// life/hit points, start with 20, starts with 0 gold
+Player player = new Player();
+
+        System.out.println("Player strength: " + player.getStrength());
+        System.out.println("Player dexterity: " + player.getDexterity());
+        System.out.println("Player intelligence: " + player.getIntelligence());
+        System.out.println("Player health: " + player.getPlayerHitPoints());
+        System.out.println("Player's gold: " + player.getGold());
+        //testing hitPoints:
+        //int newPlayerHitPoints = player.getPlayerHitPoints();
+        // player.setPlayerHitPoints(newPlayerHitPoints); //assigning it my previous line
+        //System.out.println(player.getPlayerHitPoints());
+        //testing gold 
+        //int newPlayerGold = player.getGold() + 5;
+        //player.setGold(newPlayerGold);
+        //System.out.println(player.getGold());
+        
+        // strength - roll a 6 sided die 3 times and add together
+        // dexterity - roll a 6 sided die 3 times and add together
+        // intelligence - roll a 6 sided die 3 times and add together
+//I pick a random number 3 times and add them together- 9 DICE ROLLS FOR CREATING PLAYER
+// total gold player now has/has collected
 
 
 
 
-       // NPC ENCOUNTER PROBABILITY
-// in a room you will have a 1-in-2 chance of encountering an npc to fight/run away from
-        // if there is no npc, or after i kill it, i can search the room for gold or sleep
-
-
-
-
+  
 
 
 // non player characters - monsters/NPCs
@@ -44,32 +61,29 @@ public class AdventureGame {
 // new monster & printing out its own values
 NPC monster = new NPC();
 
-System.out.println(monster.getStrength());
-System.out.println(monster.getDexterity());
-System.out.println(monster.getIntelligence());
-System.out.println(monster.getHitPoints());
+System.out.println("NPC strength: " + monster.getStrength());
+System.out.println("NPC dexterity: " + monster.getDexterity());
+System.out.println("NPC intelligence: " + monster.getIntelligence());
+System.out.println("NPC health: " + monster.getHitPoints());
 //testing it
- int newHitPoints = monster.getHitPoints() - 2 ;
-
- monster.setHitPoints(newHitPoints); 
-        System.out.println(monster.getHitPoints());
-
+// int newHitPoints = monster.getHitPoints() - 2 ;
+// monster.setHitPoints(newHitPoints); 
+// System.out.println(monster.getHitPoints());
 
 
 
 
+     // NPC ENCOUNTER PROBABILITY
+// in a room you will have a 1-in-2 chance of encountering an npc to fight/run away from
+        // if there is no npc, or after i kill it, i can search the room for gold or sleep
 
 
 
 
-//PLAYER CLASS
-// life/hit points, start with 20, starts with 0 gold
 
-        // strength - roll a 6 sided die 3 times and add together
-        // dexterity - roll a 6 sided die 3 times and add together
-        // intelligence - roll a 6 sided die 3 times and add together
-//I pick a random number 3 times and add them together- 9 DICE ROLLS FOR CREATING PLAYER
-// total gold player now has/has collected
+
+
+
 
 
 
