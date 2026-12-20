@@ -1,35 +1,37 @@
+package com.example.demo;
+import java.util.Random;
 import java.util.Scanner;
 
 public class AdventureGame {
     public static void main(String[] args) {
 
-// BUILD CLASSES FOR ROOMS-done, PLAYERS-done, NPCS-done, BUTTONS FOR NAVIGATING,
-        // HELPING YOUR PLAYER - NOT ALLOWED TO SEARCH A ROOM IF THERE IS A MONSTER PRESENT( by turning off search button) - need to fix and incorporate this into my room nav
+        Player player = new Player();
+        System.out.println("Player strength: " + player.getStrength());
+        System.out.println("Player dexterity: " + player.getDexterity());
+        System.out.println("Player intelligence: " + player.getIntelligence());
+        System.out.println("Player health: " + player.getPlayerHitPoints());
+        System.out.println("Player's gold: " + player.getGold());
 
-// nav for player :
+        // nav/starting location for player
         int currentRow = 0;
         int currentCol = 0;
 
- //map/layout - new 2D array of Room objects 10x10
+         // map/layout - new 2D array of Room objects 10x10
         Room[][] map = new Room[10][10];
-//my nested for loops populating my array w/ Room objs
+        
+        // my nested for loops populating my array w/ Room objs
         for (int row = 0; row < map.length; row++) {
-
             for (int col = 0; col < map[row].length; col++) {
-
                 map[row][col] = new Room(row, col);
             }
         }
-
-        // starting message for my player - should add some type of lore or game objective??
-        System.out.println("North, south, east or west. Where to? ");
+        // my game starts
         Scanner scanner = new Scanner(System.in);
-        String move = scanner.nextLine();
+        while (player.getPlayerHitPoints() > 0) {
+            System.out.println("North, south, east or west. Where to? ");
+            String move = scanner.nextLine();
 
-        //test a locked room
-        //map[0][1].setRoomLocked(true);
-
-        // getting into the navigation, rooms needs to be unlocked and column/row # increases/decreases as we move
+        // getting into the navigation, rooms locked/unlocked and column&row # increases/decreases as we move
         // starting with north
         if (move.equalsIgnoreCase("North") && currentRow >= 1) {
             Room nextRoom = map[currentRow-1][currentCol];
@@ -37,13 +39,13 @@ public class AdventureGame {
                 System.out.println("That room is locked. Try going in a different direction..");
             } else {
                 currentRow--;
-                successfulMove(map, currentRow, currentCol);
+                successfulMove(player, map, currentRow, currentCol, scanner);
             }
         }
             else if
                 (move.equalsIgnoreCase("north") && currentRow == 0) {
                     System.out.println("You cannot go further north.");
-                }
+            }
 
 
         // navigation south
@@ -53,14 +55,12 @@ public class AdventureGame {
                 System.out.println("That room is locked. Try going in a different direction..");
             } else {
                 currentRow++;
-                successfulMove(map, currentRow, currentCol);
+                successfulMove(player, map, currentRow, currentCol, scanner);
             }
         }  else if
         (move.equalsIgnoreCase("south") && currentRow == 9) {
             System.out.println("You cannot go further south.");
         }
-       
-        
         
         // navigation east
         if (move.equalsIgnoreCase("east") && currentCol < 9) {
@@ -69,7 +69,7 @@ public class AdventureGame {
                 System.out.println("That room is locked. Try going in a different direction..");
             } else {
                 currentCol++;
-                successfulMove(map, currentRow, currentCol);
+                successfulMove(player, map, currentRow, currentCol, scanner);
             }
         }  else if
         (move.equalsIgnoreCase("east") && currentCol == 9) {
@@ -83,154 +83,196 @@ public class AdventureGame {
                 System.out.println("That room is locked. Try going in a different direction..");
             } else {
                 currentCol--;
-                successfulMove(map, currentRow, currentCol);
+                successfulMove(player, map, currentRow, currentCol, scanner);
             }
         } else if
         (move.equalsIgnoreCase("west") && currentCol == 0) {
             System.out.println("You cannot go further west.");
         }
+    } 
+        // game loop ends when player health <=0 
+        System.out.println("GAME OVER!");
+         System.out.println("Total gold collected: "+ player.getGold());
     }
     
-    //after a move here is where i stand
-    //making this a method so code isnt repetitive
-    public static void successfulMove(Room[][] map, int currentRow, int currentCol) {
+
+
+        // after a move here is where i stand
+        // making this a method so code isnt repetitive
+        // upon entering a room and as long as my player is alive, will check for monster and ask players move
+    public static void successfulMove(Player player, Room[][] map, int currentRow, int currentCol, Scanner scanner) {
         Room room = map[currentRow][currentCol];
         System.out.println("You're in room [" + currentRow + "],[" + currentCol + "] there's " + room.getGoldAmount() + " pieces of gold to discover.");
         System.out.println("Checking for monsters..");
+
+        while (player.getPlayerHitPoints() > 0) {
         if (room.getNpc() != null) {
             System.out.println("Watch out! There is a monster here. Fight or flight? ");
+            String input = scanner.nextLine();
+
+        // if player fights, java calls my fight method
+        if (input.equalsIgnoreCase("fight")) {
+                    fight(player, room, scanner);
+            
+        // if player wants to run away, java will call my flight method instead
+                } else if (input.equalsIgnoreCase("flight")) {
+                    flight(player, room, scanner);
+                    break; }
         } else {
             System.out.println("No worries, no monsters in here. Search for gold, sleep, or move on.");
+         String input = scanner.nextLine();
+                {
+        // if player wants to search for gold, java will call my search method
+                    if (input.equalsIgnoreCase("search")) {
+                        searchForGold(player, room);
+                    }
+        // if player wants to move on, java asks for direction
+                    if (input.equalsIgnoreCase("move on")) {
+                        System.out.println("Choose direction: ");
+                        break;
+
+        // if player wants to sleep, java calls my sleep method which restores health
+                    } else if (input.equalsIgnoreCase("sleep")) {
+                        sleeping(player, room, scanner);
+                    }
+                }
+            }
         }
     }
-}
 
-// need to implement inability to sleep in a room when there is monster present, fight/flight, search for gold
-
-
-
-
-// MAP AND NAV - my two dimensional array currentRoom [10][10] my 10 rows & 10 columns
-
-//            Room roomLocation = map[currentRow][currentCol];
-  //          System.out.println("Room location: " + roomLocation.getRow() + ", " + roomLocation.getColumn());
-    //        System.out.println("Room locked: " + roomLocation.getRoomLocked());
-      //      System.out.println("Gold in room: " + roomLocation.getGoldAmount());
-        //    System.out.println("Npc presence: " + roomLocation.getNpc());
-
-//code above is done
-
-
-//PLAYER CLASS stays
-// life/hit points, start with 20, starts with 0 gold
-// Player player = new Player();
-
-//        System.out.println("Player strength: " + player.getStrength());
-//        System.out.println("Player dexterity: " + player.getDexterity());
-//        System.out.println("Player intelligence: " + player.getIntelligence());
-//        System.out.println("Player health: " + player.getPlayerHitPoints());
-//        System.out.println("Player's gold: " + player.getGold());
-        //testing hitPoints:
-        //int newPlayerHitPoints = player.getPlayerHitPoints();
-        // player.setPlayerHitPoints(newPlayerHitPoints); //assigning it my previous line
-        //System.out.println(player.getPlayerHitPoints());
-        //testing gold 
-        //int newPlayerGold = player.getGold() + 5;
-        //player.setGold(newPlayerGold);
-        //System.out.println(player.getGold());
-        
-        // strength - roll a 6 sided die 3 times and add together
-        // dexterity - roll a 6 sided die 3 times and add together
-        // intelligence - roll a 6 sided die 3 times and add together
-//I pick a random number 3 times and add them together- 9 DICE ROLLS FOR CREATING PLAYER
-// total gold player now has/has collected
-
-
-
-
-  
-
-
-// non player characters - monsters/NPCs
-        // hit points - randomly between 1 and 6
-
-        //whatever that 1-6 number is, multiply by 2 to get their strength, dexterity, and intelligence
-
-
-
-
-// new monster & printing out its own values - stays
-//    NPC monster = new NPC();
-
-//    System.out.println("NPC strength: " + monster.getStrength());
-//    System.out.println("NPC dexterity: " + monster.getDexterity());
-//    System.out.println("NPC intelligence: " + monster.getIntelligence());
-//    System.out.println("NPC health: " + monster.getHitPoints());
-//testing it
-// int newHitPoints = monster.getHitPoints() - 2 ;
-// monster.setHitPoints(newHitPoints); 
-// System.out.println(monster.getHitPoints());
-
-
-
-
-// NPC ENCOUNTER PROBABILITY
-// in a room you will have a 1-in-2 chance of encountering an npc to fight/run away from
-// if there is no npc, or after i kill it, i can search the room for gold or sleep
-
-
-
-
-//SEARCHING FOR GOLD
+// SEARCHING FOR GOLD
 // If roll < player intelligence, collect gold
 // If roll >= player intelligence, no gold is collected
-// when searching the room - you'll roll a 20 sided die and if you roll a value < than PLAYER'S intelligence score:
-// (< intelligenceScore), you find the gold in the room, add to players total gold,
-        //set rooms gold to 0 after its collected
-        // if the roll is greater than players intelligence no gold is collected
+// when searching the room - you'll roll a 20 sided die and if you roll a value < player intelligence score, collect and add to gold count
+//set rooms gold to 0 after its collected
+// if the roll is greater than players intelligence no gold is collected
+public static void searchForGold(Player player, Room room) {
+        Random random = new Random();
+        int roll = random.nextInt(20) + 1; // 2
 
-//FIGHTING
-// Player hits if roll >= monster dexterity
-// Monster hits if roll >= player dexterity
-// If monster HitPoints <= 0, delete monster from room
-// when fighting a monster or npc you roll the 20 sided die, pick a random number (1-20),
-// if you roll greater than or equall to their dexterity value, you hit .  they take your {strength /3 damage} - will reduce npc points by that value.
-        // after we attack, if the monster is alive (has > 0 hit points) it can attack us, same rules, but in reverse, so minimum 1 damaged.
-        // ^ they have to get roll die greater than or equal to our dexterity
+        if (room.getNpc() == null && roll < player.getIntelligence()) {
+
+            player.setGold(player.getGold() + room.getGoldAmount());
+            System.out.println("You've found the gold! " + player.getGold() + " pieces of gold are now yours.");
+            room.setGoldAmount(0);
+        } else if (room.getNpc() != null) {
+            System.out.println("There is a monster here. Cannot search for gold.");
+        } else {
+            System.out.println("Gold search was unsuccessful. Better luck next time.");
+        }
 
 
-// we can keep fighting until its dead or we can choose to run away
+        System.out.println("Room location: " + room.getRow() + ", " + room.getColumn());
+        System.out.println("Room locked: " + room.getRoomLocked());
+        System.out.println("Gold in room: " + room.getGoldAmount());
+        System.out.println("Npc presence: " + room.getNpc());
 
-//RUNNING AWAY
+
+
+   
+
+// new monster & printing out its own values - stays
+   NPC monster = room.getNpc();
+if (room.getNpc() != null) {
+   System.out.println("NPC strength: " + monster.getStrength());
+  System.out.println("NPC dexterity: " + monster.getDexterity());
+    System.out.println("NPC intelligence: " + monster.getIntelligence());
+    System.out.println("NPC health: " + monster.getHitPoints());
+}
+}
+
+    // monster attack method 
+ public static void monsterAttack(Player player, Room room) {
+        NPC monster = room.getNpc();
+        Random random = new Random();
+
+        int monsterHit = monster.getStrength() / 3;
+        int monsterAttackRoll = random.nextInt(20) + 1; // 2
+        int playerDamage = player.getPlayerHitPoints() - monsterHit;
+        int minMonsterDamage = player.getPlayerHitPoints() - 1;
+
+
+        if (monsterAttackRoll >= player.getDexterity() && monster.getHitPoints() > 0) {
+            if (monster.getStrength() >= 3) {
+                player.setPlayerHitPoints(playerDamage);
+
+            } else {
+                player.setPlayerHitPoints(minMonsterDamage);
+            }
+            System.out.println("Monster attacks!");
+            System.out.println("You've taken damage. Current health is " + player.getPlayerHitPoints());
+        } else {
+            System.out.println("Monster's attack missed!");
+        }
+    }
+
+// fight method
+public static void fight(Player player, Room room, Scanner scanner) {
+        NPC monster = room.getNpc();
+        Random random = new Random();
+        int playerHit = player.getStrength() / 3;
+        int monsterDamage = monster.getHitPoints() - playerHit;
+        int playerAttackRoll = random.nextInt(20) + 1; // 2
+
+        if (playerAttackRoll >= monster.getDexterity()) {
+            monster.setHitPoints(monsterDamage);
+            System.out.println("Monster takes " + playerHit + " damage!");
+            System.out.println("It's remaining health is " + monsterDamage + ".");
+        } else {
+            System.out.println("Your attack missed!");
+        }
+
+        if (monster.getHitPoints() <= 0) {
+            room.setNpc(null);
+            System.out.println("Monster is dead!");
+        }
+        if (room.getNpc() != null) {
+            monsterAttack(player, room);
+        }
+    }
+
+// run away method
 // If we run away, roll a 20 sided die.
 // If roll < monster intelligence, it sees us escaping.
 // Monster gets one chance to attack us.
 // Normal attack rules apply, with a minimum of 1 damage if hit.
 // If player survives, move to another open/availablee room.
 
+    public static void flight(Player player, Room room, Scanner scanner) {
+        NPC monster = room.getNpc();
+        Random random = new Random();
+        int roll = random.nextInt(20) + 1; // 2
 
-//SLEEPING
+        if (roll < monster.getIntelligence()) {
+            System.out.println("Monster sees you escaping!");
+            monsterAttack(player, room);
+        }
+        if (player.getPlayerHitPoints() > 0) {
+            System.out.println("Escape to another room!");
+        }
+    }
+
+// sleeping method
     // when you sleep, you regain all your hit points ( players health ponits returns to 20 )
     // BUT
     // 1-in-6 chance an npc sees us while sleeping and gets to attack us
     // add a new npc to the room and start again, && cannot sleep while there is npc in room
 
+ public static void sleeping(Player player, Room room, Scanner scanner) {
+        NPC monster = room.getNpc();
+        Random random = new Random();
+        int npcSpawn = random.nextInt(6) + 1;
 
-// also need: buttons for north south east west
-// buttons for fihgt, run away, search/look for gold,sleep
-
-// show/display player attributes, HP and total gold
-// & current room location
-// & NPC info, strength,etc if present
-
-// turn off fight and run away if no NPC is there?
-// along w search and sleep if NPC is present
-// update buttons and displayed information after each move
-
-    // GAME OVER
-// game runs forever or until player dies
-// If player HP <= 0:
-// print game over and total gold collected
-// turn off all gameplay buttons
-    //CLOSE MAIN METHOD
-//CLOSE ADVENTURE GAME CLASS
+        if (room.getNpc() == null) {
+            player.setPlayerHitPoints(20);
+            if (npcSpawn == 1) {
+                NPC npcSpawned = new NPC();
+                room.setNpc(npcSpawned);
+                System.out.println("A monster has entered the room. It attacks you during your sleep.");
+                monsterAttack(player, room); // add attack of at least 1 damage
+            } else {
+                System.out.println("Well rested. Health is restored.");
+            }
+        }
+    }
+}
