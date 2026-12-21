@@ -145,10 +145,9 @@ public class AdventureGame {
 // If roll >= player intelligence, no gold is collected
 // when searching the room - you'll roll a 20 sided die and if you roll a value < player intelligence score, collect and add to gold count
 //set rooms gold to 0 after its collected
-// if the roll is greater than players intelligence no gold is collected
 public static void searchForGold(Player player, Room room) {
         Random random = new Random();
-        int roll = random.nextInt(20) + 1; // 2
+        int roll = random.nextInt(20) + 1; 
 
         if (room.getNpc() == null && roll < player.getIntelligence()) {
 
@@ -160,14 +159,6 @@ public static void searchForGold(Player player, Room room) {
         } else {
             System.out.println("Gold search was unsuccessful. Better luck next time.");
         }
-
-
-        System.out.println("Room location: " + room.getRow() + ", " + room.getColumn());
-        System.out.println("Room locked: " + room.getRoomLocked());
-        System.out.println("Gold in room: " + room.getGoldAmount());
-        System.out.println("Npc presence: " + room.getNpc());
-
-
 
    
 
@@ -187,7 +178,7 @@ if (room.getNpc() != null) {
         Random random = new Random();
 
         int monsterHit = monster.getStrength() / 3;
-        int monsterAttackRoll = random.nextInt(20) + 1; // 2
+        int monsterAttackRoll = random.nextInt(20) + 1; 
         int playerDamage = player.getPlayerHitPoints() - monsterHit;
         int minMonsterDamage = player.getPlayerHitPoints() - 1;
 
@@ -241,7 +232,7 @@ public static void fight(Player player, Room room, Scanner scanner) {
     public static void flight(Player player, Room room, Scanner scanner) {
         NPC monster = room.getNpc();
         Random random = new Random();
-        int roll = random.nextInt(20) + 1; // 2
+        int roll = random.nextInt(20) + 1; 
 
         if (roll < monster.getIntelligence()) {
             System.out.println("Monster sees you escaping!");
